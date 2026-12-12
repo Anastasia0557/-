@@ -1,0 +1,887 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071c35">
+  <title>МультКвест: остров спокойствия</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07172d;
+      --panel: #102844;
+      --panel-light: #173756;
+      --ink: #effaff;
+      --muted: #a9c8da;
+      --cyan: #61e1df;
+      --blue: #68aaff;
+      --purple: #bd9aff;
+      --gold: #ffd477;
+      --line: #2b5874;
+      --shadow: #03101e;
+      --danger: #ffb7a9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 15% 5%, #123d5b 0, transparent 36%),
+        radial-gradient(ellipse at 85% 80%, #142b52 0, transparent 38%),
+        var(--bg);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    button, input { font: inherit; }
+
+    button {
+      border: 0;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform .16s ease, filter .16s ease, background .16s ease;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .wrap { width: min(100% - 32px, 980px); margin: 0 auto; padding: 22px 0 42px; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      color: #082138;
+      background: var(--cyan);
+      border: 4px solid #b4fffa;
+      box-shadow: 4px 4px 0 #235b77;
+      font-size: 23px;
+    }
+
+    h1, h2, h3, .pixel {
+      font-family: "Courier New", monospace;
+      letter-spacing: -.04em;
+    }
+
+    h1 { font-size: clamp(1.2rem, 3vw, 1.8rem); margin: 0; }
+    .tagline { color: var(--muted); font-size: .88rem; margin: 2px 0 0; }
+
+    .top-score {
+      border: 2px solid var(--line);
+      padding: 8px 12px;
+      background: #0c2239;
+      color: var(--gold);
+      font-family: "Courier New", monospace;
+      white-space: nowrap;
+    }
+
+    .panel {
+      background: linear-gradient(145deg, rgba(20, 52, 79, .97), rgba(11, 34, 57, .97));
+      border: 2px solid var(--line);
+      box-shadow: 7px 7px 0 var(--shadow);
+      padding: clamp(20px, 4vw, 34px);
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font: bold .8rem "Courier New", monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    h2 { font-size: clamp(1.5rem, 4vw, 2.35rem); line-height: 1.2; margin: 9px 0 14px; }
+    h3 { margin: 0 0 10px; font-size: 1.12rem; }
+    p { margin: 0 0 14px; }
+    .muted { color: var(--muted); }
+    .small { font-size: .9rem; }
+
+    .intro-grid, .result-grid {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .side-card, .research-note, .reflection-card {
+      padding: 18px;
+      background: rgba(4, 19, 35, .48);
+      border: 1px solid var(--line);
+    }
+
+    .side-card { border-left: 4px solid var(--purple); }
+    .research-note { border-left: 4px solid var(--cyan); margin-top: 20px; }
+    .reflection-card { border-left: 4px solid var(--gold); }
+
+    .pixel-art {
+      min-height: 160px;
+      display: grid;
+      place-items: center;
+      font-size: clamp(3.5rem, 9vw, 6rem);
+      text-shadow: 5px 5px 0 #24567a;
+      background:
+        linear-gradient(90deg, transparent 48%, rgba(97,225,223,.07) 49% 51%, transparent 52%),
+        linear-gradient(transparent 48%, rgba(97,225,223,.07) 49% 51%, transparent 52%),
+        #0b2037;
+      background-size: 18px 18px;
+      border: 2px dashed #39718d;
+      margin-bottom: 15px;
+    }
+
+    .name-row { display: flex; gap: 10px; margin: 18px 0 12px; }
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 2px solid var(--line);
+      background: #071b30;
+      color: var(--ink);
+    }
+
+    .btn {
+      padding: 12px 17px;
+      background: var(--cyan);
+      color: #06233a;
+      font-weight: 800;
+      box-shadow: 4px 4px 0 #27667d;
+    }
+    .btn.secondary { background: #244b70; color: var(--ink); box-shadow: 4px 4px 0 #102c49; }
+    .btn.gold { background: var(--gold); color: #34240a; box-shadow: 4px 4px 0 #89652c; }
+    .btn.purple { background: var(--purple); color: #25153a; box-shadow: 4px 4px 0 #654e90; }
+    .btn:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .progress-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: var(--muted); font-size: .9rem; }
+    .progress-track { width: 100%; height: 12px; background: #061629; border: 1px solid #31607b; }
+    .progress-fill { height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--cyan) 0 12px, #39afbf 12px 16px); transition: width .4s ease; }
+
+    .question-card { animation: rise .25s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .question-title { margin: 12px 0 8px; font-size: clamp(1.25rem, 3vw, 1.75rem); }
+    .question-context { color: var(--muted); margin-bottom: 20px; }
+
+    .answers { display: grid; gap: 10px; }
+    .answer {
+      width: 100%;
+      padding: 14px 16px;
+      text-align: left;
+      background: #102b47;
+      border: 2px solid #2d5874;
+      color: var(--ink);
+    }
+    .answer:hover:not(:disabled) { background: #173b5e; border-color: var(--cyan); }
+    .answer.selected { border-color: var(--gold); background: #293b4b; }
+    .answer:disabled { cursor: default; }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 16px;
+      background: rgba(97, 225, 223, .09);
+      border: 1px solid #398b91;
+      animation: rise .2s ease-out;
+    }
+    .feedback strong { color: var(--cyan); }
+    .feedback p { margin: 6px 0 0; }
+    .feedback-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 18px;
+    }
+    .tool-btn {
+      padding: 8px 12px;
+      background: #233c60;
+      border: 1px solid #597ba2;
+      color: var(--ink);
+      font-size: .9rem;
+    }
+    .tool-btn.used, .tool-btn:disabled { opacity: .5; cursor: default; }
+    .hint-box {
+      margin-top: 12px;
+      padding: 12px;
+      color: #e8dcff;
+      background: rgba(189,154,255,.1);
+      border-left: 3px solid var(--purple);
+    }
+
+    .stat-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .stat {
+      flex: 1 1 120px;
+      padding: 13px;
+      background: #0a2037;
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+    .stat b { display: block; color: var(--gold); font: bold 1.65rem "Courier New", monospace; }
+    .badge-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .badge {
+      flex: 1 1 170px;
+      padding: 12px;
+      border: 1px solid #775f38;
+      background: rgba(255,212,119,.08);
+    }
+    .badge.locked { opacity: .45; filter: grayscale(1); }
+    .badge span { display: block; font-size: 1.35rem; }
+    .leaderboard { list-style: none; margin: 0; padding: 0; }
+    .leaderboard li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(169,200,218,.18);
+    }
+    .leaderboard li:last-child { border-bottom: 0; }
+    .rank { color: var(--gold); font-family: "Courier New", monospace; }
+    .empty { color: var(--muted); font-style: italic; }
+
+    .footer-note { color: var(--muted); font-size: .82rem; text-align: center; margin-top: 20px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 680px) {
+      .intro-grid, .result-grid { grid-template-columns: 1fr; }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+      .name-row { flex-direction: column; }
+      .name-row .btn { width: 100%; }
+      header { align-items: flex-start; }
+      .top-score { font-size: .82rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">▶</div>
+        <div>
+          <h1>МультКвест</h1>
+          <p class="tagline">Остров спокойствия · пиксельное путешествие</p>
+        </div>
+      </div>
+      <div class="top-score" id="headerScore" aria-live="polite">★ 0 очков</div>
+    </header>
+
+    <main>
+      <section id="startScreen" class="panel">
+        <div class="intro-grid">
+          <div>
+            <div class="eyebrow">бережный квест · 14 остановок</div>
+            <h2>Иногда знакомая история — это маленькая гавань.</h2>
+            <p>Исследуй, почему мультфильмы могут поддерживать в период стресса и перемен, вспомни свои тёплые истории и собери личную «карту опоры».</p>
+            <p class="muted">Здесь нет таймера, штрафов и неправильных чувств. Можно выбирать то, что ближе именно тебе, а подсказки всегда под рукой.</p>
+
+            <label for="playerName" class="small">Как тебя подписать в таблице результатов?</label>
+            <div class="name-row">
+              <input id="playerName" maxlength="20" placeholder="Например, Капитан Кадр" autocomplete="nickname">
+              <button class="btn" id="startBtn">Начать квест →</button>
+            </div>
+            <button class="btn secondary hidden" id="resumeBtn">Продолжить сохранённый квест</button>
+
+            <div class="research-note">
+              <strong>Немного научного контекста</strong>
+              <p class="small" style="margin:6px 0 0">Знакомый сюжет, чувство ностальгии и эмоциональная идентификация могут помогать некоторым людям расслабиться и осмыслить переживания. Это возможный ресурс, а не универсальный рецепт и не замена поддержке близких или специалиста.</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="pixel-art" aria-hidden="true">🐳</div>
+            <div class="side-card">
+              <h3>Правила острова</h3>
+              <p class="small">• 14 коротких заданий — проходи в своём темпе.<br>
+                • За ответы начисляются очки; попытки не ограничены.<br>
+                • Подсказка прояснит тему, а «Искра» добавит бонус.<br>
+                • Результат сохранится на этом устройстве.</p>
+              <p class="small muted" style="margin:0">Ориентировочное время — до 60 минут, но спешить не нужно.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin:22px 0 0; padding:18px">
+          <h3>Локальная таблица исследователей</h3>
+          <ol class="leaderboard" id="startLeaderboard"></ol>
+        </div>
+      </section>
+
+      <section id="gameScreen" class="hidden">
+        <div class="panel">
+          <div class="toolbar">
+            <div style="flex:1; width:100%">
+              <div class="progress-meta">
+                <span id="progressText">Задание 1 из 14</span>
+                <span id="scoreText">0 очков</span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-label="Прогресс квеста" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+            <button class="btn secondary" id="saveExitBtn" title="Сохранить и вернуться на старт">Сохранить и выйти</button>
+          </div>
+
+          <div id="questionArea" class="question-card"></div>
+        </div>
+      </section>
+
+      <section id="resultScreen" class="hidden">
+        <div class="panel">
+          <div class="eyebrow">маршрут пройден</div>
+          <h2 id="resultTitle">Твоя карта опоры готова!</h2>
+          <p class="muted">Это игровой итог, а не психологический тест. Он отражает только выборы в этом квесте.</p>
+
+          <div class="stat-row">
+            <div class="stat"><b id="finalScore">0</b><span>очков из 145</span></div>
+            <div class="stat"><b id="finalPercent">0%</b><span>набранный результат</span></div>
+            <div class="stat"><b>14</b><span>остановок пройдено</span></div>
+          </div>
+
+          <div class="result-grid">
+            <div class="reflection-card">
+              <h3>Твоя карта опоры</h3>
+              <p id="mapText" style="margin:0"></p>
+            </div>
+            <div class="side-card">
+              <h3>Небольшой эксперимент</h3>
+              <p class="small" style="margin:0">В следующий раз, когда захочется передышки, попробуй заметить: что именно поддерживает — знакомый мир, юмор, музыка, надежда героя или возможность разделить впечатление с кем-то?</p>
+            </div>
+          </div>
+
+          <h3 style="margin-top:24px">Твои значки</h3>
+          <div class="badge-list" id="badgeList"></div>
+
+          <div class="panel" style="margin:24px 0 0; padding:18px">
+            <h3>Таблица исследователей на этом устройстве</h3>
+            <ol class="leaderboard" id="resultLeaderboard"></ol>
+          </div>
+
+          <div class="tools">
+            <button class="btn" id="playAgainBtn">Пройти ещё раз</button>
+            <button class="btn secondary" id="homeBtn">На стартовый экран</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <p class="footer-note">МультКвест — игровое исследование привычек и воспоминаний. Прогресс хранится только в localStorage вашего браузера.</p>
+  </div>
+
+  <script>
+    "use strict";
+
+    // Все задания и обратная связь собраны в одном массиве — их легко заменить или расширить.
+    const questions = [
+      {
+        category: "Знакомый мир",
+        title: "Почему знакомый мультфильм иногда ощущается как уютное место?",
+        context: "Выбери объяснение, которое кажется наиболее убедительным.",
+        hint: "Знакомый сюжет не требует постоянно угадывать, что будет дальше.",
+        options: [
+          { text: "Предсказуемость может дать ощущение контроля и снизить неопределённость.", points: 10, tag: "знакомство", feedback: "Да: знание сюжета иногда делает просмотр более спокойным. Это не работает одинаково для всех, но может быть частью личного ритуала." },
+          { text: "Знакомые истории всегда убирают стресс полностью.", points: 6, tag: "знакомство", feedback: "Знакомый просмотр может отвлечь или успокоить, но не обязан устранять стресс. Полезно замечать, что подходит именно тебе." },
+          { text: "Важна только яркая картинка, а сюжет не имеет значения.", points: 8, tag: "эстетика", feedback: "Визуальная сторона важна, но для многих также значимы герои, музыка, воспоминания и предсказуемость истории." }
+        ]
+      },
+      {
+        category: "Воспоминания",
+        title: "Что такое ностальгия в контексте любимой анимации?",
+        context: "Вспомни знакомую заставку, голос или сцену.",
+        hint: "Это чувство связывает настоящее с личным прошлым.",
+        options: [
+          { text: "Тёплое или смешанное чувство связи с прошлым; оно может напомнить о важных моментах и людях.", points: 10, tag: "воспоминания", feedback: "Верно: ностальгия бывает разной, не только радостной. Иногда она помогает почувствовать связь со своей историей." },
+          { text: "Доказательство того, что раньше всё было лучше.", points: 6, tag: "воспоминания", feedback: "Ностальгия может окрашивать прошлое теплее, но это не доказывает, что оно было лучше. Можно ценить воспоминание и жить настоящим." },
+          { text: "Просто невозможность смотреть что-то новое.", points: 8, tag: "знакомство", feedback: "Не обязательно. Возвращение к знакомому может быть выбором для отдыха, а не отказом от нового." }
+        ]
+      },
+      {
+        category: "Эмоции героев",
+        title: "Герой переживает перемены, похожие на твои. Что может дать такая история?",
+        context: "Речь не о готовом рецепте, а о возможной точке соприкосновения.",
+        hint: "Иногда легче сначала увидеть чувство у персонажа.",
+        options: [
+          { text: "Помочь заметить и назвать эмоцию, посмотреть на ситуацию со стороны.", points: 10, tag: "эмпатия", feedback: "Именно: сопереживание персонажу может дать безопасную дистанцию и слова для собственного опыта." },
+          { text: "Гарантировать, что я сразу найду решение своей проблемы.", points: 6, tag: "эмпатия", feedback: "История может подсказать перспективу, но реальная ситуация обычно сложнее сюжета. Решение не обязано появиться сразу." },
+          { text: "Научить всегда скрывать неприятные чувства.", points: 5, tag: "эмпатия", feedback: "Не обязательно скрывать чувства: замечать их и делиться ими с безопасным человеком может быть полезнее, чем подавлять." }
+        ]
+      },
+      {
+        category: "Мягкая передышка",
+        title: "Как устроить просмотр так, чтобы он стал бережной паузой?",
+        context: "Представь обычный напряжённый день.",
+        hint: "Подумай о небольшом осознанном выборе и собственных границах.",
+        options: [
+          { text: "Выбрать серию заранее, устроиться удобно и после проверить, как я себя чувствую.", points: 10, tag: "осознанность", feedback: "Хорошая идея: небольшой ритуал и проверка своего состояния помогают оставить просмотр осознанным выбором." },
+          { text: "Смотреть до тех пор, пока не исчезнут все неприятные мысли.", points: 6, tag: "осознанность", feedback: "Отвлечься бывает приятно, но заставлять себя смотреть «пока всё не пройдёт» не нужно. Можно сделать паузу в любой момент." },
+          { text: "Запретить себе любые другие способы отдыха.", points: 5, tag: "баланс", feedback: "Лучше иметь несколько способов передышки: прогулку, разговор, музыку, отдых или просмотр — по ситуации." }
+        ]
+      },
+      {
+        category: "Ностальгия и выбор",
+        title: "Взрослый человек возвращается к мультфильму из детства. Как это лучше понимать?",
+        context: "Выбери наиболее бережную интерпретацию.",
+        hint: "Взрослые тоже могут находить ценность в анимации.",
+        options: [
+          { text: "Это один из вариантов отдыха и связи с личными воспоминаниями; сам по себе он не говорит о незрелости.", points: 10, tag: "воспоминания", feedback: "Да. Анимация — форма искусства для разных возрастов, а знакомые истории могут иметь личный смысл." },
+          { text: "Это обязательно попытка сбежать от взрослой жизни.", points: 6, tag: "баланс", feedback: "Не обязательно. Просмотр может быть отдыхом, интересом к искусству или способом вспомнить важное." },
+          { text: "Это доказывает, что поколение Z одинаково справляется со стрессом.", points: 5, tag: "разнообразие", feedback: "Опыт поколения неоднороден. У людей разные привычки, обстоятельства и способы справляться с нагрузкой." }
+        ]
+      },
+      {
+        category: "Надежда в сюжете",
+        title: "В истории герои проходят через трудности и получают поддержку. Что может откликнуться зрителю?",
+        context: "Сюжет не обязан повторять реальную жизнь.",
+        hint: "Обрати внимание не только на победу, но и на путь героя.",
+        options: [
+          { text: "Напоминание, что перемены возможны, а поддержка и маленькие шаги имеют значение.", points: 10, tag: "надежда", feedback: "Точно: истории могут предлагать образ надежды и взаимопомощи, не обещая простого финала в реальности." },
+          { text: "Обещание, что любые трудности заканчиваются быстро и идеально.", points: 6, tag: "надежда", feedback: "Мультфильм может дать вдохновение, но реальные перемены не всегда быстры или идеальны." },
+          { text: "Причину сравнивать свою жизнь с жизнью героя.", points: 5, tag: "границы", feedback: "Сравнение не обязательно полезно: у героя есть сценарий, а у реального человека — собственный темп и обстоятельства." }
+        ]
+      },
+      {
+        category: "Свои способы",
+        title: "Какой вопрос поможет понять, что именно поддерживает тебя в любимом мультфильме?",
+        context: "Здесь нет ответа, который подходит всем.",
+        hint: "Можно исследовать конкретную деталь, а не искать единственную причину.",
+        options: [
+          { text: "«Что мне сейчас особенно нравится: музыка, юмор, герой, знакомство или воспоминание?»", points: 10, tag: "самопознание", feedback: "Отличный вопрос для самонаблюдения: он помогает заметить собственный источник отклика." },
+          { text: "«Почему я должен любить именно этот мультфильм?»", points: 7, tag: "самопознание", feedback: "Предписаний тут нет. Интереснее исследовать свой отклик, чем искать обязательный ответ." },
+          { text: "«Как узнать, какой мультфильм лучше для всех людей?»", points: 6, tag: "разнообразие", feedback: "Универсального фаворита нет. Вкусы и потребности у людей различаются." }
+        ]
+      },
+      {
+        category: "Поддержка рядом",
+        title: "После просмотра захотелось обсудить историю. Как можно использовать этот импульс?",
+        context: "Общение может быть приятным дополнением, но не обязательным заданием.",
+        hint: "Вспомни, что впечатления иногда сближают людей.",
+        options: [
+          { text: "Поделиться любимой сценой или спросить близкого, что ему запомнилось.", points: 10, tag: "связь", feedback: "Да: разговор о любимой истории может стать лёгким способом побыть рядом и обменяться впечатлениями." },
+          { text: "Убедить всех, что моя трактовка единственно верная.", points: 6, tag: "связь", feedback: "Обсуждение интереснее, когда остаётся место разным прочтениям и личным ассоциациям." },
+          { text: "Решить, что если хочется поговорить, значит со мной что-то не так.", points: 5, tag: "связь", feedback: "Желание поделиться впечатлением — обычный человеческий способ общения." }
+        ]
+      },
+      {
+        category: "Границы и баланс",
+        title: "Как заметить, что пора остановить просмотр и переключиться?",
+        context: "Это вопрос заботы о себе, а не запрета.",
+        hint: "Прислушайся к телу, планам и тому, как меняется настроение.",
+        options: [
+          { text: "Проверить самочувствие, время и планы; при желании поставить паузу без чувства вины.", points: 10, tag: "баланс", feedback: "Здоровая идея: собственные границы важнее правила «досмотреть любой ценой»." },
+          { text: "Продолжать, потому что остановиться — значит испортить отдых.", points: 5, tag: "границы", feedback: "Можно остановиться в любой момент. Отдых не обязан выглядеть одинаково каждый раз." },
+          { text: "Считать, что любой долгий просмотр автоматически вреден.", points: 7, tag: "баланс", feedback: "Важны контекст, самочувствие и баланс с другими делами, а не только сам факт просмотра." }
+        ]
+      },
+      {
+        category: "Внимательный зритель",
+        title: "В мультфильме есть поведение героя, которое тебе не подходит. Что можно сделать?",
+        context: "Любить историю — не значит соглашаться со всем в ней.",
+        hint: "Разделяй вымысел, личную оценку и реальную жизнь.",
+        options: [
+          { text: "Замечать, что нравится, а что нет, и самостоятельно оценивать поступки персонажа.", points: 10, tag: "медиаграмотность", feedback: "Верно: можно получать удовольствие от истории и одновременно критически размышлять о поступках героев." },
+          { text: "Копировать героя, потому что мультфильм всегда показывает правильное.", points: 5, tag: "медиаграмотность", feedback: "Вымышленные истории не являются инструкцией. Полезно соотносить увиденное со своими ценностями и реальностью." },
+          { text: "Считать, что любая история должна быть безупречной.", points: 7, tag: "медиаграмотность", feedback: "Несогласие с отдельной сценой не отменяет ценности всей истории; можно удерживать сложные впечатления." }
+        ]
+      },
+      {
+        category: "Свой маленький ритуал",
+        title: "Придумай мини-ритуал просмотра на случай, когда захочется уюта.",
+        context: "Выбери идею, которую легко подстроить под себя.",
+        hint: "Ритуал может занимать всего несколько минут.",
+        options: [
+          { text: "Приготовить напиток, выбрать одну серию и устроить себе удобное место.", points: 10, tag: "ритуал", feedback: "Прекрасный простой ритуал. Важно, чтобы он был приятным и подходил тебе, а не превращался в обязанность." },
+          { text: "Составить строгий план и ругать себя, если не получится его выполнить.", points: 5, tag: "границы", feedback: "Пусть ритуал остаётся гибким: забота о себе не требует идеального выполнения плана." },
+          { text: "Ждать особого повода, чтобы разрешить себе отдых.", points: 6, tag: "самоподдержка", feedback: "Отдых не нужно заслуживать. Можно выделить себе небольшую паузу и в обычный день." }
+        ]
+      },
+      {
+        category: "Творческий перенос",
+        title: "Как превратить вдохновение от мультфильма в маленькое действие в реальности?",
+        context: "Пусть это будет что-то посильное и конкретное.",
+        hint: "Не обязательно повторять подвиг героя — достаточно небольшого шага.",
+        options: [
+          { text: "Взять понравившуюся идею — например, попросить о помощи или сделать первый маленький шаг.", points: 10, tag: "действие", feedback: "Отлично: маленький конкретный шаг часто реалистичнее грандиозного обещания себе." },
+          { text: "Потребовать от себя немедленно изменить всю жизнь.", points: 5, tag: "действие", feedback: "Не нужно требовать невозможного. Вдохновение можно перевести в небольшой шаг или просто сохранить как приятное чувство." },
+          { text: "Считать, что вымышленный сюжет вообще не может вызвать размышлений.", points: 7, tag: "творчество", feedback: "Вымысел не диктует решений, но может стать поводом подумать о собственных ценностях и желаниях." }
+        ]
+      },
+      {
+        category: "Личная коллекция",
+        title: "Собери идею своей «капсулы спокойствия». Что в ней может быть?",
+        context: "Представь список вещей или занятий, к которым можно обратиться.",
+        hint: "Мультфильм может быть одним пунктом среди нескольких.",
+        options: [
+          { text: "Любимая серия, музыка, сообщение близкому и ещё один способ отдохнуть.", points: 10, tag: "разнообразие", feedback: "Отличная капсула: несколько вариантов поддержки дают свободу выбора под настроение и ситуацию." },
+          { text: "Только один мультфильм, который обязан помогать всегда.", points: 6, tag: "знакомство", feedback: "Знакомая история может быть важной, но не обязана подходить на каждый случай. Полезно иметь альтернативы." },
+          { text: "Список того, что я должен делать идеально.", points: 5, tag: "самоподдержка", feedback: "Капсула — это помощь, а не список требований. Добавляй то, что действительно кажется доступным и приятным." }
+        ]
+      },
+      {
+        category: "Финальный кадр",
+        title: "Какую мысль ты забираешь с острова?",
+        context: "Последняя остановка — выбери фразу, которая сейчас тебе ближе.",
+        hint: "Можно не иметь окончательного вывода: достаточно заметить, что откликается сегодня.",
+        options: [
+          { text: "Мультфильм может быть одним из моих способов передышки, и я сам выбираю, когда он мне подходит.", points: 10, tag: "самопознание", feedback: "Тёплый и гибкий вывод: у тебя есть право выбирать свой способ отдыха и менять его со временем." },
+          { text: "Если история мне помогает, она должна помогать всегда.", points: 6, tag: "границы", feedback: "Потребности меняются. Один и тот же способ может подходить сегодня и не подходить завтра — это нормально." },
+          { text: "Моё впечатление должно совпадать с мнением большинства.", points: 5, tag: "самопознание", feedback: "Личное впечатление не обязано совпадать с чужим. Разные прочтения — естественная часть искусства." }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "multquest_ocean_v1";
+    const BOARD_KEY = "multquest_leaderboard_v1";
+
+    const $ = (selector) => document.querySelector(selector);
+    const startScreen = $("#startScreen");
+    const gameScreen = $("#gameScreen");
+    const resultScreen = $("#resultScreen");
+    const questionArea = $("#questionArea");
+    const playerNameInput = $("#playerName");
+
+    let game = null;
+    let hintShown = false;
+    let scoreRecorded = false;
+
+    function safeRead(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function safeWrite(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function updateHeaderScore() {
+      $("#headerScore").textContent = `★ ${game ? game.score : 0} очков`;
+    }
+
+    function showScreen(screen) {
+      startScreen.classList.toggle("hidden", screen !== "start");
+      gameScreen.classList.toggle("hidden", screen !== "game");
+      resultScreen.classList.toggle("hidden", screen !== "result");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderLeaderboard(target) {
+      const board = safeRead(BOARD_KEY, []);
+      target.innerHTML = "";
+
+      if (!board.length) {
+        const li = document.createElement("li");
+        li.className = "empty";
+        li.textContent = "Пока нет результатов — твой может стать первым!";
+        target.appendChild(li);
+        return;
+      }
+
+      board.slice(0, 5).forEach((entry, index) => {
+        const li = document.createElement("li");
+        const name = document.createElement("span");
+        const score = document.createElement("strong");
+        name.innerHTML = `<span class="rank">#${index + 1}</span> `;
+        // Имя игрока вставляется через textContent, чтобы пользовательский ввод был безопасен.
+        const safeName = document.createElement("span");
+        safeName.textContent = entry.name;
+        name.appendChild(safeName);
+        score.textContent = `${entry.score} очк.`;
+        li.append(name, score);
+        target.appendChild(li);
+      });
+    }
+
+    function refreshStart() {
+      renderLeaderboard($("#startLeaderboard"));
+      const saved = safeRead(STORAGE_KEY, null);
+      const resume = $("#resumeBtn");
+      if (saved && !saved.completed && Number.isInteger(saved.index)) {
+        resume.classList.remove("hidden");
+        resume.textContent = `Продолжить сохранённый квест (${saved.index + 1} из 14)`;
+      } else {
+        resume.classList.add("hidden");
+      }
+    }
+
+    function saveGame() {
+      if (game) safeWrite(STORAGE_KEY, game);
+    }
+
+    function beginGame(name) {
+      game = {
+        name: (name || "Гость").trim().slice(0, 20) || "Гость",
+        index: 0,
+        score: 0,
+        answers: [],
+        currentResponse: null,
+        boostUsed: false,
+        completed: false,
+        startedAt: Date.now()
+      };
+      hintShown = false;
+      scoreRecorded = false;
+      saveGame();
+      updateHeaderScore();
+      showScreen("game");
+      renderQuestion();
+    }
+
+    function resumeGame() {
+      const saved = safeRead(STORAGE_KEY, null);
+      if (!saved || saved.completed) return;
+      game = saved;
+      hintShown = false;
+      scoreRecorded = false;
+      updateHeaderScore();
+      showScreen("game");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = questions[game.index];
+      if (!q) return finishGame();
+
+      hintShown = false;
+      $("#progressText").textContent = `Задание ${game.index + 1} из ${questions.length} · ${q.category}`;
+      $("#scoreText").textContent = `${game.score} очков`;
+      $("#progressFill").style.width = `${(game.index / questions.length) * 100}%`;
+      $(".progress-track").setAttribute("aria-valuenow", game.index);
+
+      const optionsHtml = q.options.map((option, index) => `
+        <button class="answer" type="button" data-answer="${index}">
+          ${escapeHtml(option.text)}
+        </button>
+      `).join("");
+
+      questionArea.innerHTML = `
+        <div class="eyebrow">${escapeHtml(q.category)}</div>
+        <h2 class="question-title">${escapeHtml(q.title)}</h2>
+        <p class="question-context">${escapeHtml(q.context)}</p>
+        <div class="answers" role="group" aria-label="Варианты ответа">${optionsHtml}</div>
+        <div class="tools">
+          <button class="tool-btn" id="hintBtn" type="button">💡 Подсказка</button>
+          <button class="tool-btn ${game.boostUsed ? "used" : ""}" id="boostBtn" type="button" ${game.boostUsed ? "disabled" : ""}>
+            ✨ Искра ${game.boostUsed ? "использована" : "(+5 очков)"}
+          </button>
+        </div>
+        <div id="hintBox" class="hint-box hidden"></div>
+        <div id="feedbackSlot"></div>
+      `;
+
+      questionArea.querySelectorAll(".answer").forEach(button => {
+        button.addEventListener("click", () => chooseAnswer(Number(button.dataset.answer)));
+      });
+
+      $("#hintBtn").addEventListener("click", showHint);
+      $("#boostBtn").addEventListener("click", useBoost);
+
+      if (game.currentResponse) showFeedback(game.currentResponse);
+      updateHeaderScore();
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+    }
+
+    function showHint() {
+      const box = $("#hintBox");
+      box.textContent = questions[game.index].hint;
+      box.classList.remove("hidden");
+      hintShown = true;
+      $("#hintBtn").disabled = true;
+    }
+
+    function useBoost() {
+      if (game.boostUsed || game.currentResponse) return;
+      game.boostUsed = true;
+      saveGame();
+      $("#boostBtn").textContent = "✨ Искра использована";
+      $("#boostBtn").disabled = true;
+      $("#boostBtn").classList.add("used");
+    }
+
+    function chooseAnswer(optionIndex) {
+      if (game.currentResponse) return;
+
+      const option = questions[game.index].options[optionIndex];
+      const bonus = game.boostUsed && !game.boostBonusClaimed ? 5 : 0;
+      const earned = option.points + bonus;
+
+      if (bonus) game.boostBonusClaimed = true;
+      game.score += earned;
+      game.answers.push({ tag: option.tag, points: earned, optionIndex });
+      game.currentResponse = {
+        optionIndex,
+        earned,
+        feedback: option.feedback,
+        tag: option.tag
+      };
+
+      saveGame();
+      updateHeaderScore();
+      showFeedback(game.currentResponse);
+      $("#scoreText").textContent = `${game.score} очков`;
+    }
+
+    function showFeedback(response) {
+      const buttons = questionArea.querySelectorAll(".answer");
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === response.optionIndex) button.classList.add("selected");
+      });
+
+      const bonusText = response.earned > 10 ? " В том числе +5 за «Искру»!" : "";
+      const isLast = game.index === questions.length - 1;
+      $("#feedbackSlot").innerHTML = `
+        <div class="feedback" role="status" aria-live="polite">
+          <strong>Выбор принят · +${response.earned} очков</strong>
+          <p>${escapeHtml(response.feedback)}${bonusText}</p>
+          <div class="feedback-actions">
+            <button class="btn gold" id="nextBtn" type="button">${isLast ? "К результатам →" : "Дальше →"}</button>
+          </div>
+        </div>
+      `;
+      $("#nextBtn").addEventListener("click", nextQuestion);
+    }
+
+    function nextQuestion() {
+      game.index += 1;
+      game.currentResponse = null;
+      saveGame();
+      if (game.index >= questions.length) {
+        finishGame();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function recordScore() {
+      if (scoreRecorded) return;
+      const board = safeRead(BOARD_KEY, []);
+      board.push({ name: game.name, score: game.score, date: Date.now() });
+      board.sort((a, b) => b.score - a.score || a.date - b.date);
+      safeWrite(BOARD_KEY, board.slice(0, 10));
+      scoreRecorded = true;
+    }
+
+    function finishGame() {
+      game.completed = true;
+      game.index = questions.length;
+      saveGame();
+      recordScore();
+      updateHeaderScore();
+
+      const maxScore = 145;
+      const percent = Math.round((game.score / maxScore) * 100);
+      $("#resultTitle").textContent = `Отличная работа, ${game.name}!`;
+      $("#finalScore").textContent = game.score;
+      $("#finalPercent").textContent = `${percent}%`;
+
+      const counts = {};
+      game.answers.forEach(answer => {
+        counts[answer.tag] = (counts[answer.tag] || 0) + 1;
+      });
+      const topTag = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+      const mapDescriptions = {
+        знакомство: "В твоих ответах заметна ценность знакомых историй и предсказуемости. Возможно, именно возвращение в понятный сюжет помогает тебе устроить передышку.",
+        воспоминания: "В твоих ответах часто звучали воспоминания и связь с прошлым. Любимые истории могут быть частью личной коллекции тёплых ассоциаций.",
+        эмпатия: "Тебе особенно откликается возможность увидеть эмоции через героев и посмотреть на ситуацию с новой точки зрения.",
+        осознанность: "Ты обратил(а) внимание на бережный выбор и собственное состояние. Такой подход помогает оставить отдых именно отдыхом.",
+        надежда: "В твоём маршруте заметна надежда: маленькие шаги, поддержка и возможность перемен.",
+        связь: "В твоих ответах проявилась ценность общения и совместных впечатлений. Истории иногда становятся простым поводом побыть рядом.",
+        баланс: "Ты отметил(а) важность баланса и свободы выбора. У отдыха может быть много разных форм.",
+        границы: "Твой маршрут напоминает: можно прислушиваться к себе, делать паузы и выбирать собственный темп.",
+        самопознание: "Тебе близко исследовать личный отклик и замечать, что именно подходит тебе в данный момент.",
+        разнообразие: "В твоих ответах заметно уважение к разным людям и разным способам отдыха.",
+        медиаграмотность: "Ты смотришь на истории с интересом и сохраняешь собственное мнение — это хороший навык внимательного зрителя.",
+        ритуал: "Похоже, тебе близки маленькие ритуалы уюта — простые действия, которые помогают переключиться.",
+        действие: "В твоём маршруте есть интерес к маленьким практическим шагам, которые можно перенести из вдохновения в повседневность.",
+        творчество: "Тебе близка идея использовать вымышленные истории как повод для собственных размышлений.",
+        эстетика: "Возможно, визуальная сторона и атмосфера мультфильма — важная часть твоего впечатления.",
+        самоподдержка: "Твой выбор напоминает, что отдых может быть доступным и не должен превращаться в обязанность."
+      };
+      $("#mapText").textContent = mapDescriptions[topTag] || "Ты собрал(а) собственный маршрут по острову. В разных ситуациях могут подходить разные способы отдыха — выбирай тот, который сейчас кажется уместным.";
+
+      const badgeConditions = [
+        { icon: "🧭", title: "Исследователь острова", text: "Завершил(а) все 14 остановок.", unlocked: true },
+        { icon: "✨", title: "Искра вдохновения", text: "Использовал(а) бонус «Искра».", unlocked: Boolean(game.boostBonusClaimed) },
+        { icon: "🌊", title: "Глубокий заплыв", text: "Набрал(а) 100 очков или больше.", unlocked: game.score >= 100 },
+        { icon: "🎨", title: "Мозаика смыслов", text: "Выбрал(а) не менее четырёх разных тем.", unlocked: Object.keys(counts).length >= 4 }
+      ];
+
+      $("#badgeList").innerHTML = badgeConditions.map(badge => `
+        <div class="badge ${badge.unlocked ? "" : "locked"}">
+          <span aria-hidden="true">${badge.icon}</span>
+          <strong>${badge.title}</strong>
+          <div class="small muted">${badge.text}</div>
+          <div class="small">${badge.unlocked ? "Получен!" : "Пока закрыт"}</div>
+        </div>
+      `).join("");
+
+      renderLeaderboard($("#resultLeaderboard"));
+      showScreen("result");
+    }
+
+    $("#startBtn").addEventListener("click", () => beginGame(playerNameInput.value));
+    playerNameInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") beginGame(playerNameInput.value);
+    });
+    $("#resumeBtn").addEventListener("click", resumeGame);
+
+    $("#saveExitBtn").addEventListener("click", () => {
+      saveGame();
+      game = null;
+      updateHeaderScore();
+      refreshStart();
+      showScreen("start");
+    });
+
+    $("#playAgainBtn").addEventListener("click", () => beginGame(game ? game.name : playerNameInput.value));
+    $("#homeBtn").addEventListener("click", () => {
+      game = null;
+      updateHeaderScore();
+      refreshStart();
+      showScreen("start");
+    });
+
+    // При загрузке страницы предлагаем продолжить сохранённый маршрут.
+    refreshStart();
+  </script>
+</body>
+</html>
+```
